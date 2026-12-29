@@ -1,0 +1,785 @@
+{
+ "app": "loan-scheduler",
+ "version": 1,
+ "activeId": "home-loan",
+ "loans": [
+  {
+   "id": "home-loan",
+   "name": "Home Loan",
+   "settings": {
+    "currency": "INR",
+    "emi": 26000,
+    "emiDay": 1,
+    "postDay": 31,
+    "method": "daily365",
+    "rounding": "nearest",
+    "onRateChange": "tenure",
+    "firstEmi": "",
+    "fyStart": 4
+   },
+   "rates": [
+    {
+     "id": "r1",
+     "from": "2023-10-17",
+     "rate": 8.6,
+     "emi": null
+    },
+    {
+     "id": "r2",
+     "from": "2025-06-22",
+     "rate": 7.45,
+     "emi": null
+    }
+   ],
+   "ledger": [
+    {
+     "id": "t1",
+     "date": "2023-10-17",
+     "type": "DISB",
+     "amount": 1000,
+     "note": ""
+    },
+    {
+     "id": "t2",
+     "date": "2023-10-17",
+     "type": "CHG",
+     "amount": 177,
+     "note": "CIBIL charge"
+    },
+    {
+     "id": "t3",
+     "date": "2023-10-17",
+     "type": "CHG",
+     "amount": 40,
+     "note": "Stamp charge"
+    },
+    {
+     "id": "t4",
+     "date": "2023-10-31",
+     "type": "INT",
+     "amount": 5,
+     "note": ""
+    },
+    {
+     "id": "t5",
+     "date": "2023-11-02",
+     "type": "PREEMI",
+     "amount": 300,
+     "note": ""
+    },
+    {
+     "id": "t6",
+     "date": "2023-11-03",
+     "type": "DISB",
+     "amount": 499000,
+     "note": ""
+    },
+    {
+     "id": "t7",
+     "date": "2023-11-30",
+     "type": "INT",
+     "amount": 3300,
+     "note": ""
+    },
+    {
+     "id": "t8",
+     "date": "2023-12-28",
+     "type": "PREEMI",
+     "amount": 3300,
+     "note": ""
+    },
+    {
+     "id": "t9",
+     "date": "2023-12-31",
+     "type": "INT",
+     "amount": 3675,
+     "note": ""
+    },
+    {
+     "id": "t10",
+     "date": "2024-01-12",
+     "type": "DISB",
+     "amount": 500000,
+     "note": ""
+    },
+    {
+     "id": "t11",
+     "date": "2024-01-20",
+     "type": "CHG",
+     "amount": 20,
+     "note": "Stamp charge"
+    },
+    {
+     "id": "t12",
+     "date": "2024-01-23",
+     "type": "PREEMI",
+     "amount": 4000,
+     "note": ""
+    },
+    {
+     "id": "t13",
+     "date": "2024-01-31",
+     "type": "INT",
+     "amount": 6027,
+     "note": ""
+    },
+    {
+     "id": "t14",
+     "date": "2024-02-22",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t15",
+     "date": "2024-02-29",
+     "type": "INT",
+     "amount": 6828,
+     "note": ""
+    },
+    {
+     "id": "t16",
+     "date": "2024-03-19",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t17",
+     "date": "2024-03-27",
+     "type": "DISB",
+     "amount": 500000,
+     "note": ""
+    },
+    {
+     "id": "t18",
+     "date": "2024-03-31",
+     "type": "INT",
+     "amount": 7716,
+     "note": ""
+    },
+    {
+     "id": "t19",
+     "date": "2024-04-15",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t20",
+     "date": "2024-04-30",
+     "type": "INT",
+     "amount": 10280,
+     "note": ""
+    },
+    {
+     "id": "t21",
+     "date": "2024-05-15",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t22",
+     "date": "2024-05-17",
+     "type": "CHG",
+     "amount": 1000,
+     "note": "Final stage charge"
+    },
+    {
+     "id": "t23",
+     "date": "2024-05-21",
+     "type": "CHG",
+     "amount": 118,
+     "note": "CERSAI fee"
+    },
+    {
+     "id": "t24",
+     "date": "2024-05-23",
+     "type": "DISB",
+     "amount": 500000,
+     "note": ""
+    },
+    {
+     "id": "t25",
+     "date": "2024-05-31",
+     "type": "INT",
+     "amount": 11569,
+     "note": ""
+    },
+    {
+     "id": "t26",
+     "date": "2024-06-15",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t27",
+     "date": "2024-06-30",
+     "type": "INT",
+     "amount": 13609,
+     "note": ""
+    },
+    {
+     "id": "t28",
+     "date": "2024-07-04",
+     "type": "CHG",
+     "amount": 10443,
+     "note": "Insurance"
+    },
+    {
+     "id": "t29",
+     "date": "2024-07-15",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t30",
+     "date": "2024-07-31",
+     "type": "INT",
+     "amount": 14007,
+     "note": ""
+    },
+    {
+     "id": "t31",
+     "date": "2024-08-15",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t32",
+     "date": "2024-08-31",
+     "type": "INT",
+     "amount": 13927,
+     "note": ""
+    },
+    {
+     "id": "t33",
+     "date": "2024-09-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t34",
+     "date": "2024-09-10",
+     "type": "EXTRA",
+     "amount": 50000,
+     "note": ""
+    },
+    {
+     "id": "t35",
+     "date": "2024-09-30",
+     "type": "INT",
+     "amount": 13147,
+     "note": ""
+    },
+    {
+     "id": "t36",
+     "date": "2024-10-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t37",
+     "date": "2024-10-31",
+     "type": "INT",
+     "amount": 13380,
+     "note": ""
+    },
+    {
+     "id": "t38",
+     "date": "2024-11-10",
+     "type": "CHGPAY",
+     "amount": 10443,
+     "note": ""
+    },
+    {
+     "id": "t39",
+     "date": "2024-11-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t40",
+     "date": "2024-11-30",
+     "type": "INT",
+     "amount": 12790,
+     "note": ""
+    },
+    {
+     "id": "t41",
+     "date": "2024-12-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t42",
+     "date": "2024-12-31",
+     "type": "INT",
+     "amount": 13115,
+     "note": ""
+    },
+    {
+     "id": "t43",
+     "date": "2025-01-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t44",
+     "date": "2025-01-31",
+     "type": "INT",
+     "amount": 13021,
+     "note": ""
+    },
+    {
+     "id": "t45",
+     "date": "2025-02-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t46",
+     "date": "2025-02-28",
+     "type": "INT",
+     "amount": 11680,
+     "note": ""
+    },
+    {
+     "id": "t47",
+     "date": "2025-03-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t48",
+     "date": "2025-03-31",
+     "type": "INT",
+     "amount": 12822,
+     "note": ""
+    },
+    {
+     "id": "t49",
+     "date": "2025-04-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t50",
+     "date": "2025-04-30",
+     "type": "INT",
+     "amount": 12316,
+     "note": ""
+    },
+    {
+     "id": "t51",
+     "date": "2025-05-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t52",
+     "date": "2025-05-31",
+     "type": "INT",
+     "amount": 12625,
+     "note": ""
+    },
+    {
+     "id": "t53",
+     "date": "2025-06-06",
+     "type": "EXTRA",
+     "amount": 100000,
+     "note": ""
+    },
+    {
+     "id": "t54",
+     "date": "2025-06-10",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t55",
+     "date": "2025-06-10",
+     "type": "EXTRA",
+     "amount": 1,
+     "note": ""
+    },
+    {
+     "id": "t56",
+     "date": "2025-06-11",
+     "type": "EXTRA",
+     "amount": 50000,
+     "note": ""
+    },
+    {
+     "id": "t57",
+     "date": "2025-06-30",
+     "type": "INT",
+     "amount": 10859,
+     "note": ""
+    },
+    {
+     "id": "t58",
+     "date": "2025-07-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t59",
+     "date": "2025-07-06",
+     "type": "EXTRA",
+     "amount": 25000,
+     "note": ""
+    },
+    {
+     "id": "t60",
+     "date": "2025-07-31",
+     "type": "INT",
+     "amount": 9627,
+     "note": ""
+    },
+    {
+     "id": "t61",
+     "date": "2025-08-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t62",
+     "date": "2025-08-03",
+     "type": "EXTRA",
+     "amount": 25000,
+     "note": ""
+    },
+    {
+     "id": "t63",
+     "date": "2025-08-31",
+     "type": "INT",
+     "amount": 9350,
+     "note": ""
+    },
+    {
+     "id": "t64",
+     "date": "2025-09-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t65",
+     "date": "2025-09-06",
+     "type": "EXTRA",
+     "amount": 25000,
+     "note": ""
+    },
+    {
+     "id": "t66",
+     "date": "2025-09-30",
+     "type": "INT",
+     "amount": 8809,
+     "note": ""
+    },
+    {
+     "id": "t67",
+     "date": "2025-10-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t68",
+     "date": "2025-10-31",
+     "type": "INT",
+     "amount": 8967,
+     "note": ""
+    },
+    {
+     "id": "t69",
+     "date": "2025-11-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t70",
+     "date": "2025-11-30",
+     "type": "INT",
+     "amount": 8574,
+     "note": ""
+    },
+    {
+     "id": "t71",
+     "date": "2025-12-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t72",
+     "date": "2025-12-04",
+     "type": "EXTRA",
+     "amount": 50000,
+     "note": ""
+    },
+    {
+     "id": "t73",
+     "date": "2025-12-31",
+     "type": "INT",
+     "amount": 8464,
+     "note": ""
+    },
+    {
+     "id": "t74",
+     "date": "2026-01-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t75",
+     "date": "2026-01-31",
+     "type": "INT",
+     "amount": 8322,
+     "note": ""
+    },
+    {
+     "id": "t76",
+     "date": "2026-02-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t77",
+     "date": "2026-02-28",
+     "type": "INT",
+     "amount": 7416,
+     "note": ""
+    },
+    {
+     "id": "t78",
+     "date": "2026-03-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t79",
+     "date": "2026-03-31",
+     "type": "INT",
+     "amount": 8093,
+     "note": ""
+    },
+    {
+     "id": "t80",
+     "date": "2026-04-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t81",
+     "date": "2026-04-30",
+     "type": "INT",
+     "amount": 7722,
+     "note": ""
+    },
+    {
+     "id": "t82",
+     "date": "2026-05-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t83",
+     "date": "2026-05-31",
+     "type": "INT",
+     "amount": 7864,
+     "note": ""
+    },
+    {
+     "id": "t84",
+     "date": "2026-06-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t85",
+     "date": "2026-06-06",
+     "type": "EXTRA",
+     "amount": 5000,
+     "note": ""
+    },
+    {
+     "id": "t86",
+     "date": "2026-06-30",
+     "type": "INT",
+     "amount": 7473,
+     "note": ""
+    },
+    {
+     "id": "t87",
+     "date": "2026-07-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t88",
+     "date": "2026-07-01",
+     "type": "EXTRA",
+     "amount": 10000,
+     "note": ""
+    },
+    {
+     "id": "t89",
+     "date": "2026-07-10",
+     "type": "EXTRA",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t90",
+     "date": "2026-07-31",
+     "type": "INT",
+     "amount": 7420,
+     "note": ""
+    },
+    {
+     "id": "t91",
+     "date": "2026-08-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t92",
+     "date": "2026-08-01",
+     "type": "EXTRA",
+     "amount": 25000,
+     "note": ""
+    },
+    {
+     "id": "t93",
+     "date": "2026-08-10",
+     "type": "EXTRA",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t94",
+     "date": "2026-08-31",
+     "type": "INT",
+     "amount": 6980,
+     "note": ""
+    },
+    {
+     "id": "t95",
+     "date": "2026-09-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t96",
+     "date": "2026-09-01",
+     "type": "EXTRA",
+     "amount": 35000,
+     "note": ""
+    },
+    {
+     "id": "t97",
+     "date": "2026-09-30",
+     "type": "INT",
+     "amount": 6378,
+     "note": ""
+    },
+    {
+     "id": "t98",
+     "date": "2026-10-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t99",
+     "date": "2026-10-01",
+     "type": "EXTRA",
+     "amount": 35000,
+     "note": ""
+    },
+    {
+     "id": "t100",
+     "date": "2026-10-31",
+     "type": "INT",
+     "amount": 6245,
+     "note": ""
+    },
+    {
+     "id": "t101",
+     "date": "2026-11-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t102",
+     "date": "2026-11-01",
+     "type": "EXTRA",
+     "amount": 35000,
+     "note": ""
+    },
+    {
+     "id": "t103",
+     "date": "2026-11-30",
+     "type": "INT",
+     "amount": 5708,
+     "note": ""
+    },
+    {
+     "id": "t104",
+     "date": "2026-12-01",
+     "type": "EMI",
+     "amount": 26000,
+     "note": ""
+    },
+    {
+     "id": "t105",
+     "date": "2026-12-01",
+     "type": "EXTRA",
+     "amount": 35000,
+     "note": ""
+    }
+   ],
+   "plan": {
+    "once": [
+     {
+      "id": "p1",
+      "date": "2027-01-01",
+      "amount": 35000,
+      "note": ""
+     }
+    ],
+    "recurring": [],
+    "stepUp": null
+   }
+  }
+ ]
+}
