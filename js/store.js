@@ -22,7 +22,7 @@
         onRateChange: pick(s.onRateChange, ['tenure', 'emi'], 'tenure'), firstEmi: date(s.firstEmi), fyStart: Math.min(12, day(s.fyStart, 4))
       },
       rates: (Array.isArray(l.rates) ? l.rates : []).filter(r => r && date(r.from) && num(r.rate, -1) >= 0).map(r => ({ id: uid(), from: r.from, rate: num(r.rate, 0), emi: num(r.emi, 0) > 0 ? num(r.emi) : null })),
-      ledger: (Array.isArray(l.ledger) ? l.ledger : []).filter(t => t && date(t.date) && Object.hasOwn(E.TYPES, t.type) && num(t.amount, 0) > 0).map(t => ({ id: uid(), date: t.date, type: t.type, amount: num(t.amount), note: text(t.note) })),
+      ledger: (Array.isArray(l.ledger) ? l.ledger : []).filter(t => t && date(t.date) && Object.hasOwn(E.TYPES, t.type) && num(t.amount, 0) > 0).map(t => ({ id: uid(), date: t.date, type: t.type, amount: num(t.amount), note: text(t.note), ...(t.opening === true ? { opening: true } : {}) })),
       plan: {
         once: (Array.isArray(p.once) ? p.once : []).filter(x => x && date(x.date) && num(x.amount, 0) > 0).map(x => ({ id: uid(), date: x.date, amount: num(x.amount), note: text(x.note) })),
         recurring: (Array.isArray(p.recurring) ? p.recurring : []).filter(x => x && date(x.from) && num(x.amount, 0) > 0).map(x => ({ id: uid(), from: x.from, until: date(x.until), doneTo: date(x.doneTo), every: pick(+x.every, [1, 3, 6, 12], 1), amount: num(x.amount), note: text(x.note) })),

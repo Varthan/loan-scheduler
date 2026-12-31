@@ -96,6 +96,7 @@
     const firstDisb = ledger.find(x => x.t.type === 'DISB');
     if (!firstDisb) return empty;
 
+    const opening = new Set(ledger.filter(x => x.t.opening).map(x => x.day));
     const start = ledger[0].day, lastLedger = ledger[ledger.length - 1].day;
     const emiDay = +s.emiDay || 1;
     const postDay = s.postDay === 'emi' || !s.postDay ? emiDay : +s.postDay;
@@ -195,7 +196,7 @@
         for (const x of recurring) if (bal > 0 && occursOn(x, d, p)) pay(d, 'EXTRA', +x.amount, { note: x.note || 'Planned, repeating' });
       }
 
-      if (!monthly) { accrue(); for (const t of late) add(d, 'INT', t.amount, { note: t.note || '', id: t.id }); if (isPost) post(d); }
+      if (!monthly) { if (!opening.has(d)) accrue(); for (const t of late) add(d, 'INT', t.amount, { note: t.note || '', id: t.id }); if (isPost) post(d); }
 
       if (d === today) { balanceToday = bal; accruedToday = acc; }
       if (p.d === dim) months.push({ day: d, balance: bal, rate, future: d > today });

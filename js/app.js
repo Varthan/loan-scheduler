@@ -92,6 +92,7 @@
       <label>Currency<select name="currency">${opts(['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'].map(x => [x, x]), s.currency)}</select></label>
       ${isNew ? `<label>Loan amount, or balance owed now<input name="amount" type="number" min="1" step="0.01" required></label>
       <label>Date of that amount<input name="start" type="date" required value="${isoToday()}"></label>
+      <label class="wide">This amount is<select name="kind">${opts([['new', 'Loan money received on that date'], ['opening', 'Closing balance from a statement']], 'new')}</select></label>
       <label>Interest rate, % a year<input name="rate" type="number" min="0" max="60" step="0.001" required></label>
       <label>Tenure in months (if EMI unknown)<input name="tenure" type="number" min="1" max="600"></label>` : ''}
       <label>EMI now<input name="emi" type="number" min="1" step="0.01" ${isNew ? 'placeholder="Worked out from tenure"' : 'required'} value="${isNew ? '' : s.emi}"></label>
@@ -400,7 +401,7 @@
       const amount = +f.amount.value, rate = +f.rate.value, s = readSettings(f);
       if (!s.emi) { if (!+f.tenure.value) return 'Enter the EMI, or the tenure so it can be worked out.'; s.emi = Math.ceil(E.emiFor(amount, rate, +f.tenure.value)); }
       if (s.emi <= amount * rate / 1200) return `An EMI of ${s.emi} does not cover the first month's interest of about ${Math.round(amount * rate / 1200)}. Enter a higher EMI.`;
-      addLoan(S.cleanLoan({ name: f.name.value, settings: s, rates: [{ from: f.start.value, rate }], ledger: [{ date: f.start.value, type: 'DISB', amount, note: 'Opening amount' }] }));
+      addLoan(S.cleanLoan({ name: f.name.value, settings: s, rates: [{ from: f.start.value, rate }], ledger: [{ date: f.start.value, type: 'DISB', amount, note: f.kind.value === 'opening' ? 'Opening balance' : 'Opening amount', opening: f.kind.value === 'opening' }] }));
       go('overview'); commit('Loan added');
     },
     setForm: f => { change('Details saved', l => { l.name = f.name.value.trim() || l.name; l.settings = Object.assign({}, S.cleanLoan({ settings: readSettings(f) }).settings); l.sample = false; }); },
