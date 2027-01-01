@@ -88,7 +88,7 @@
   const METHODS = [['daily365', 'Daily balance, 365 days (most Indian banks)'], ['daily360', 'Daily balance, 360 days'], ['monthly', 'Monthly reducing (standard EMI formula)']];
   function loanFields(s, isNew) {
     return `<div class="fields">
-      <label class="wide">Loan name<input name="name" maxlength="60" required value="${esc(isNew ? '' : loan().name)}" placeholder="Home loan"></label>
+      <label>Loan name<input name="name" maxlength="60" required value="${esc(isNew ? '' : loan().name)}" placeholder="Home loan"></label>
       <label>Currency<select name="currency">${opts(['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD'].map(x => [x, x]), s.currency)}</select></label>
       ${isNew ? `<label>Loan amount, or balance owed now<input name="amount" type="number" min="1" step="0.01" required></label>
       <label>Date of that amount<input name="start" type="date" required value="${isoToday()}"></label>
@@ -97,7 +97,8 @@
       <label>Tenure in months (if EMI unknown)<input name="tenure" type="number" min="1" max="600"></label>` : ''}
       <label>EMI now<input name="emi" type="number" min="1" step="0.01" ${isNew ? 'placeholder="Worked out from tenure"' : 'required'} value="${isNew ? '' : s.emi}"></label>
       <label>EMI day of the month<input name="emiDay" type="number" min="1" max="31" required value="${s.emiDay}"></label></div>
-      <details${isNew ? '' : ' open'}><summary>How your lender calculates interest</summary><div class="fields">
+      ${isNew ? '' : amountFields()}
+      <details><summary>How your lender calculates interest</summary><div class="fields">
       <label class="wide">Interest method<select name="method">${opts(METHODS, s.method)}</select></label>
       <label>Interest is added on<select name="postDay">${opts([['31', 'Last day of the month'], ['emi', 'EMI day'], ...Array.from({ length: 30 }, (_, i) => [i + 1, 'Day ' + (i + 1)])], s.postDay)}</select></label>
       <label>Interest rounding<select name="rounding">${opts([['nearest', 'Nearest whole'], ['down', 'Round down'], ['up', 'Round up'], ['none', 'Keep paise or cents']], s.rounding)}</select></label>
@@ -106,6 +107,7 @@
       <label>Financial year starts in<select name="fyStart">${opts(months12, s.fyStart)}</select></label></div></details>`;
   }
   PAGES.new = () => `<h1>Add a loan</h1><p class="lede">Starting part-way? Enter the balance you owe today. To keep the full history, enter the original amount and start date, then record past payments.</p>
+    <div class="notice plain"><p><strong>Have a backup?</strong> Restore a loan from a file instead of typing it in.</p><button type="button" data-act="restore">Restore a backup</button></div>
     <form class="sheet" id="newLoan">${loanFields({ currency: cur(), emi: '', emiDay: 5, postDay: 31, method: 'daily365', rounding: 'nearest', onRateChange: 'tenure', fyStart: 4 }, true)}
     <p class="err" role="alert"></p><div class="row"><button class="primary">Add loan</button><button type="button" data-act="go" data-to="overview">Cancel</button></div></form>`;
   function readSettings(f) { return { currency: f.currency.value, emi: +f.emi.value, emiDay: +f.emiDay.value, postDay: f.postDay.value, method: f.method.value, rounding: f.rounding.value, onRateChange: f.onRateChange.value, firstEmi: f.firstEmi.value, fyStart: +f.fyStart.value }; }
@@ -202,7 +204,7 @@
   const TYPE_OPTS = Object.keys(E.TYPES).map(k => [k, E.TYPES[k].label]);
   PAGES.payments = () => {
     const l = loan(), s = sim(), ed = l.ledger.find(t => t.id === ui.edit), v = ed || ui.draft || { date: isoToday(), type: 'EMI', amount: l.settings.emi, note: '' };
-    const rows = s.rows.filter(r => !r.future && (ui.filter === 'all' || r.type === ui.filter)).reverse(), p = s.past;
+    const rows = s.rows.filter(r => (!r.future || r.id) && (ui.filter === 'all' || r.type === ui.filter)).reverse(), p = s.past;
     const bad = s.checks.filter(c => Math.abs(c.actual - c.expected) > Math.max(5, c.expected * 0.002));
     return `<h1>Completed payments</h1><p class="lede">Record what has actually happened: money received, EMIs, extra payments, interest and charges from your statement.</p>${notices()}
       <form class="sheet" id="payForm"><h2>${ed ? 'Edit entry' : 'Record an entry'}</h2><div class="fields" style="margin-top:12px">
@@ -215,7 +217,7 @@
       <section class="sheet"><div class="head"><div><h2>Recorded history</h2><p class="hint">Paid ${money(p.paid)}: EMIs ${money(p.EMI)}, extra ${money(p.EXTRA)}, other ${money(p.PREEMI + p.CHGPAY)}. Interest charged ${money(p.INT)}.</p></div>
         <label>Show<select id="filter">${opts([['all', 'All entries'], ...TYPE_OPTS], ui.filter)}</select></label></div>
         <div class="scroll" tabindex="0"><table><thead><tr><th>Date</th><th>Entry</th><th class="n">Amount</th><th class="n">Balance</th><th class="n">Rate</th><th>Note</th><th></th></tr></thead><tbody>
-        ${rows.map(r => `<tr${r.id && r.id === ui.edit ? ' class="on"' : ''}><td>${date(r.day)}</td><td>${tag(r.type, r.emiNo ? ' ' + r.emiNo : r.auto ? ' (estimated)' : '')}</td><td class="n">${E.TYPES[r.type].sign > 0 ? '+' : '−'}${money(r.amount, r.amount % 1 ? 2 : 0)}</td><td class="n">${money(r.balance)}</td><td class="n">${pc(r.rate)}</td><td>${esc(r.note)}</td><td class="act">${r.id ? `<button class="link" data-act="edit" data-id="${r.id}" aria-label="Edit entry of ${date(r.day)}">Edit</button><button class="link" data-act="del" data-id="${r.id}" aria-label="Delete entry of ${date(r.day)}">Delete</button>` : `<button class="link" data-act="actual" data-day="${r.day}" data-amount="${r.amount}">Enter actual</button>`}</td></tr>`).join('') || '<tr><td colspan="7">No entries of this type.</td></tr>'}
+        ${rows.map(r => `<tr${r.id && r.id === ui.edit ? ' class="on"' : ''}><td>${date(r.day)}</td><td>${tag(r.type, r.emiNo ? ' ' + r.emiNo : r.auto ? ' (estimated)' : r.future ? ' (upcoming)' : '')}</td><td class="n">${E.TYPES[r.type].sign > 0 ? '+' : '−'}${money(r.amount, r.amount % 1 ? 2 : 0)}</td><td class="n">${money(r.balance)}</td><td class="n">${pc(r.rate)}</td><td>${esc(r.note)}</td><td class="act">${r.id ? `<button class="link" data-act="edit" data-id="${r.id}" aria-label="Edit entry of ${date(r.day)}">Edit</button><button class="link" data-act="del" data-id="${r.id}" aria-label="Delete entry of ${date(r.day)}">Delete</button>` : `<button class="link" data-act="actual" data-day="${r.day}" data-amount="${r.amount}">Enter actual</button>`}</td></tr>`).join('') || '<tr><td colspan="7">No entries of this type.</td></tr>'}
         </tbody></table></div>
         <div class="row"><button data-act="csvLedger">Download CSV</button><button data-act="importCsv">Import CSV</button><button class="link" data-act="csvTemplate">Get the CSV template</button></div></section>
       ${s.checks.length ? `<section class="sheet"><h2>Interest check</h2><p class="hint">Interest your lender charged, against what your rate and daily balance work out to. ${bad.length ? `<strong>${plural(bad.length, 'month')} ${bad.length === 1 ? 'differs' : 'differ'} noticeably.</strong> Look for a missing entry, a rate change on another date, or a charge that was added.` : 'Every month agrees.'}</p>
@@ -249,7 +251,7 @@
     return `<h1>Interest rates</h1><p class="lede">Add a line each time your lender changes the rate. Each day is charged at the rate in force that day, so a change in the middle of a month is split correctly.</p>${notices()}
       <section class="sheet"><h2>Rate history and expected changes</h2>
       <form id="rateForm" class="fields" style="margin-top:12px"><label>From date<input name="from" type="date" required value="${ed ? ed.from : ''}"></label><label>Rate, % a year<input name="rate" type="number" min="0" max="60" step="0.001" required value="${ed ? ed.rate : ''}"></label><label>New EMI (only if it changed)<input name="emi" type="number" min="1" step="0.01" value="${ed && ed.emi ? ed.emi : ''}"></label>
-        <div class="row" style="margin:0"><button class="primary">${ed ? 'Save rate' : 'Add rate'}</button>${ed ? '<button type="button" data-act="cancelRate">Cancel</button>' : ''}</div></form><p class="err" role="alert" id="rateErr"></p>
+        <div class="row" style="margin:0"><button class="primary">${ed ? 'Save rate' : 'Add rate'}</button>${ed ? '<button type="button" class="link" data-act="cancelRate">Cancel</button>' : ''}</div></form><p class="err" role="alert" id="rateErr"></p>
       <div class="scroll"><table><thead><tr><th>From</th><th class="n">Rate</th><th class="n">Change</th><th class="n">EMI</th><th></th><th></th></tr></thead><tbody>${rs.map((r, i) => { const d = i ? r.rate - rs[i - 1].rate : 0, fut = E.toDay(r.from) > today; return `<tr class="${fut ? 'proj' : ''}"><td>${date(r.from)}</td><td class="n">${pc(r.rate)}</td><td class="n">${i ? `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${pc(d)}</span>` : ''}</td><td class="n">${r.emi ? money(r.emi) : i ? 'Unchanged' : ''}</td><td>${fut ? 'Expected' : i === rs.length - 1 || E.toDay(rs[i + 1].from) > today ? 'In force now' : ''}</td><td class="act"><button class="link" data-act="editRate" data-id="${r.id}">Edit</button>${rs.length > 1 ? `<button class="link" data-act="delRate" data-id="${r.id}">Delete</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div></section>
       ${im.length ? `<section class="sheet"><h2>How each change moved your tenure</h2><p class="hint">Measured on the balance that day, paying only the EMI. ${f && isFinite(f.interest) ? `<strong>Had the rate stayed at ${pc(rs[0].rate)} throughout, you would pay ${money(Math.abs(f.interest))} ${f.interest >= 0 ? 'more' : 'less'} interest and finish ${f.months === 0 ? 'in the same month' : span(Math.abs(f.months)) + (f.months > 0 ? ' later' : ' sooner')}.</strong>` : f ? `<strong>Had the rate stayed at ${pc(rs[0].rate)} throughout, this EMI would not close the loan.</strong>` : ''}</p>
         <div class="scroll" tabindex="0"><table><thead><tr><th>Date</th><th>Rate</th><th class="n">Balance</th><th class="n">Months left before</th><th class="n">Months left after</th><th>Tenure</th><th class="n">Interest</th><th class="n">EMI to keep the tenure</th></tr></thead><tbody>
@@ -337,7 +339,28 @@
   }
 
   /* ---------- settings ---------- */
-  PAGES.settings = () => `<h1>Settings</h1>
+  const partList = () => loan().ledger.filter(t => t.type === 'DISB').sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  function amountFields() {
+    const list = partList(), ed = list.find(t => t.id === ui.partEdit), all = list.reduce((a, t) => a + t.amount, 0); let sum = 0;
+    return `<h3>Loan Amount Disbursement Details</h3>
+      <div class="fields"><label>Date received or expected<input form="partForm" name="date" type="date" required value="${ed ? ed.date : ''}"></label>
+        <label>Amount<input form="partForm" name="amount" type="number" min="1" step="0.01" required value="${ed ? ed.amount : ''}"></label>
+        <div class="row wide" style="margin:0;flex-wrap:nowrap"><button form="partForm">${ed ? 'Save disbursement' : 'Add disbursement'}</button>${ed ? '<button type="button" class="link" data-act="cancelPart">Cancel</button>' : ''}</div></div>
+      <p class="err" role="alert" id="partErr"></p>
+      <div class="scroll" tabindex="0"><table><thead><tr><th class="n">No.</th><th>Date</th><th class="n">Amount</th><th class="n">Running total</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map((t, i) => { const fut = E.toDay(t.date) > today; sum += t.amount; return `<tr class="${t === ed ? 'on' : fut ? 'proj' : ''}"><td class="n">${i + 1}</td><td>${date(t.date)}</td><td class="n">${money(t.amount, t.amount % 1 ? 2 : 0)}</td><td class="n">${money(sum, sum % 1 ? 2 : 0)}</td><td>${t.opening ? 'Opening balance' : fut ? 'Expected' : 'Received'}</td><td class="act"><button type="button" class="link" data-act="editPart" data-id="${t.id}" aria-label="Edit disbursement ${i + 1}">Edit</button>${list.length > 1 ? `<button type="button" class="link" data-act="delPart" data-id="${t.id}" aria-label="Delete disbursement ${i + 1}">Delete</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6">No disbursements recorded.</td></tr>'}
+      </tbody>${list.length ? `<tfoot><tr><td colspan="2">${plural(list.length, 'disbursement')}</td><td class="n">${money(all, all % 1 ? 2 : 0)}</td><td colspan="3"></td></tr></tfoot>` : ''}</table></div>
+      <p class="hint" style="margin-top:12px">Each disbursement is saved as soon as you add it. An amount with a future date counts in the forecast from that day.</p>`;
+  }
+  function partProblem(dates) {
+    const paid = loan().ledger.filter(t => ['EMI', 'EXTRA', 'PREEMI'].includes(t.type)).map(t => t.date).sort()[0];
+    return paid && dates.sort()[0] > paid ? `The first disbursement cannot be dated after your first payment on ${date(paid)}.` : '';
+  }
+  function keepDetails(fn) {
+    const typed = [...$('#setForm').elements].filter(x => x.name).map(x => [x.name, x.value]), open = $('#setForm details').open;
+    fn(); $('#setForm details').open = open; typed.forEach(([n, v]) => { $('#setForm').elements[n].value = v; });
+  }
+  PAGES.settings = () => `<h1>Settings</h1><form id="partForm"></form>
     <form class="sheet" id="setForm"><h2>Loan details</h2><div style="height:12px"></div>${loanFields(loan().settings, false)}<p class="err" role="alert"></p><div class="row"><button class="primary">Save details</button></div>
       <p class="hint" style="margin-top:14px">Not sure of the interest method? Enter a few months of interest from your statement under Completed payments, then try each method until Interest check agrees.</p></form>
     <section class="sheet"><h2>Backup</h2><p>Your data is only in this browser. Download a backup to keep it safe or to move it to another device.</p><div class="row"><button class="primary" data-act="backup">Download backup</button><button data-act="restore">Restore a backup</button></div></section>
@@ -360,18 +383,56 @@
   const addLoan = l => { state.loans.push(l); state.activeId = l.id; };
   const go = to => { if (location.hash === '#' + to) render(); else location.hash = to; };
 
+  /* ---------- restore ---------- */
+  // A loan whose name is already used gets the next free number: "Home loan (2)", "Home loan (3)"
+  function nameLoans(ls) {
+    const used = new Set(state.loans.map(l => l.name.toLowerCase()));
+    return ls.map(l => {
+      const old = l.name, base = old.replace(/ \(\d+\)$/, '').slice(0, 54);
+      for (let n = 2; used.has(l.name.toLowerCase()); n++) l.name = `${base} (${n})`;
+      used.add(l.name.toLowerCase());
+      return { loan: l, old };
+    });
+  }
+  function addRestored(ls) {
+    const before = JSON.stringify(state);
+    ls.forEach(x => state.loans.push(x.loan)); state.activeId = ls[0].loan.id;
+    ui.edit = ui.draft = ui.rateEdit = null;
+    go('overview'); commit(ls.length === 1 ? `Restored as ${ls[0].loan.name}` : `${ls.length} loans restored`, before);
+  }
+  let found = [];
+  function chooseLoans(ls) {
+    found = ls;
+    const box = document.createElement('dialog'); box.id = 'restoreBox'; box.setAttribute('aria-labelledby', 'restoreTitle');
+    box.innerHTML = `<form id="restoreForm"><h2 id="restoreTitle">Choose loans to restore</h2><p class="hint">This backup has ${ls.length} loans.</p>
+      <div class="picks">${ls.map((x, i) => { const l = x.loan, c = l.settings.currency, amt = new Intl.NumberFormat(c === 'INR' ? 'en-IN' : 'en', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(E.simulate(l, { today }).balanceToday);
+        return `<label class="pick"><input type="checkbox" name="pick" value="${i}"><span><strong>${esc(x.old)}</strong><small>${amt} outstanding, ${l.ledger.length} ${l.ledger.length === 1 ? 'entry' : 'entries'}</small>${l.name !== x.old ? `<small class="same">Name already used. Will be added as ${esc(l.name)}</small>` : ''}</span></label>`; }).join('')}</div>
+      <p class="err" role="alert"></p><div class="row"><button class="primary">Restore selected</button><button type="button" data-act="closeRestore">Cancel</button></div></form>`;
+    box.addEventListener('close', () => { box.remove(); found = []; });
+    document.body.append(box); box.showModal();
+  }
+
   /* ---------- actions ---------- */
   const ACT = {
     go: b => go(b.dataset.to),
     undo: () => { if (undo) { state = JSON.parse(undo); undo = null; commit('Change undone'); } },
     theme: () => { state.theme = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = state.theme; S.save(state); $('#theme').setAttribute('aria-checked', isDark()); const t = location.hash.slice(1) || 'overview'; if (loan() && AFTER[t]) AFTER[t](); },
     sample: () => { addLoan(S.sample(today)); memo = {}; S.save(state); go('overview'); render(); },
-    restore: () => pickFile('.json,application/json', t => { const ls = S.parseBackup(t); const before = JSON.stringify(state); ls.forEach(l => state.loans.push(l)); state.activeId = ls[0].id; go('overview'); commit(`${plural(ls.length, 'loan')} restored`, before); }),
+    // restore: () => pickFile('.json,application/json', t => { const ls = S.parseBackup(t); const before = JSON.stringify(state); ls.forEach(l => state.loans.push(l)); state.activeId = ls[0].id; go('overview'); commit(`${plural(ls.length, 'loan')} restored`, before); }),
+    restore: () => pickFile('.json,application/json', t => { const ls = nameLoans(S.parseBackup(t)); if (ls.length === 1) addRestored(ls); else chooseLoans(ls); }),
+    closeRestore: () => $('#restoreBox').close(),
     backup: () => download(`loan-backup-${isoToday()}.json`, S.backup(state.loans), 'application/json'),
     delLoan: () => { change(`${loan().name} deleted`, l => { state.loans = state.loans.filter(x => x !== l); state.activeId = state.loans.length ? state.loans[0].id : null; }); go('overview'); },
     payDues: () => { const d = dues(); change(`${plural(d.length, 'payment')} recorded`, l => { for (const x of d) { l.ledger.push({ id: S.uid(), date: x.date, type: x.type, amount: x.amount, note: x.note || '' }); if (x.kind === 'once') l.plan.once = l.plan.once.filter(o => o.id !== x.id); if (x.kind === 'recurring') l.plan.recurring.find(r => r.id === x.id).doneTo = x.date; } }); },
     edit: b => { ui.edit = b.dataset.id; ui.draft = null; render(); $('#payForm').scrollIntoView(); $('#payForm [name=amount]').focus(); },
     actual: b => { ui.edit = null; ui.draft = { date: E.toISO(+b.dataset.day), type: 'INT', amount: b.dataset.amount, note: '' }; render(); $('#payForm').scrollIntoView(); $('#payForm [name=amount]').focus(); },
+    editPart: b => { keepDetails(() => { ui.partEdit = b.dataset.id; render(); }); $('[form=partForm][name=amount]').focus(); },
+    cancelPart: () => keepDetails(() => { ui.partEdit = null; render(); }),
+    delPart: b => {
+      const msg = partProblem(partList().filter(t => t.id !== b.dataset.id).map(t => t.date));
+      if (msg) return toast(msg);
+      keepDetails(() => { if (ui.partEdit === b.dataset.id) ui.partEdit = null; change('Disbursement deleted', l => { l.ledger = l.ledger.filter(t => t.id !== b.dataset.id); }); });
+    },
     cancelEdit: () => { ui.edit = ui.draft = null; render(); },
     del: b => change('Entry deleted', l => { l.ledger = l.ledger.filter(t => t.id !== b.dataset.id); if (ui.edit === b.dataset.id) ui.edit = null; }),
     delOnce: b => change('Planned payment deleted', l => { l.plan.once = l.plan.once.filter(t => t.id !== b.dataset.id); }),
@@ -397,6 +458,11 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b); });
 
   const FORMS = {
+    restoreForm: () => {
+      const ls = [...document.querySelectorAll('#restoreForm [name=pick]:checked')].map(c => found[+c.value]);
+      if (!ls.length) return 'Select at least one loan.';
+      $('#restoreBox').close(); addRestored(ls);
+    },
     newLoan: f => {
       const amount = +f.amount.value, rate = +f.rate.value, s = readSettings(f);
       if (!s.emi) { if (!+f.tenure.value) return 'Enter the EMI, or the tenure so it can be worked out.'; s.emi = Math.ceil(E.emiFor(amount, rate, +f.tenure.value)); }
@@ -405,6 +471,12 @@
       go('overview'); commit('Loan added');
     },
     setForm: f => { change('Details saved', l => { l.name = f.name.value.trim() || l.name; l.settings = Object.assign({}, S.cleanLoan({ settings: readSettings(f) }).settings); l.sample = false; }); },
+    partForm: f => {
+      const v = { date: f.date.value, amount: +f.amount.value }, ed = partList().find(t => t.id === ui.partEdit);
+      const msg = partProblem([...partList().filter(t => t !== ed).map(t => t.date), v.date]);
+      $('#partErr').textContent = msg; if (msg) return;
+      keepDetails(() => { ui.partEdit = null; change(ed ? 'Disbursement saved' : 'Disbursement added', l => { if (ed) Object.assign(ed, v); else l.ledger.push({ id: S.uid(), type: 'DISB', note: '', ...v }); }); });
+    },
     payForm: f => {
       const t = { date: f.date.value, type: f.type.value, amount: +f.amount.value, note: f.note.value.trim() };
       if (E.toDay(t.date) > today && t.type !== 'DISB') return 'That date is in the future. Add it under Upcoming instead.';

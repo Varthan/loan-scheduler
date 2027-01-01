@@ -34,6 +34,7 @@ p { margin: 0 0 12px; max-width: 72ch; }
 strong { font-weight: 550; }
 .lede { color: var(--ink-2); font-size: 17px; }
 .hint, .foot { color: var(--ink-2); font-size: 14px; }
+.sheet .hint { max-width: none; }
 .foot { padding: 28px 0 40px; max-width: 80ch; }
 a { color: inherit; }
 .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -163,7 +164,7 @@ tr.proj td { color: var(--ink-2); } tr.on td { background: var(--action-soft); f
 /* dropdown lists: styled in Chrome and Edge 135+, other browsers keep their normal list */
 @supports (appearance: base-select) {
   select, ::picker(select) { appearance: base-select; }
-  select { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 14px; background-image: none; white-space: nowrap; cursor: pointer; }
+  select { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 14px; background-image: none; white-space: nowrap; overflow: clip; cursor: pointer; }
   select::picker-icon { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--ink-2); border-width: 0 2px 2px 0; border-radius: 1px; transform: rotate(45deg); transition: transform .2s, margin .2s; }
   select:open::picker-icon { transform: rotate(225deg); margin-top: 4px; }
   ::picker(select) { margin-block: 8px; padding: 6px; min-width: anchor-size(width); max-height: 320px; border: 1px solid var(--rule); border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 44px -14px rgb(10 12 40 / .4); scrollbar-width: thin; }
@@ -175,3 +176,12 @@ tr.proj td { color: var(--ink-2); } tr.on td { background: var(--action-soft); f
   #loanPick option[value="+"] { color: var(--action); }
   #loanPick option[value="+"]::before { content: '+'; font-size: 20px; line-height: 1; }
 }
+/* restore: choose loans from a backup */
+.notice.plain { background: var(--paper); border-color: var(--rule); }
+dialog { width: min(480px, calc(100% - 28px)); max-height: 86vh; padding: 28px; border: 1px solid var(--rule); border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(10 12 40 / .55); }
+dialog::backdrop { background: rgb(12 16 34 / .55); backdrop-filter: blur(4px); }
+.picks { display: grid; gap: 10px; margin-top: 16px; }
+.pick { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 16px; color: var(--ink); font-size: 16px; cursor: pointer; }
+.pick:hover { background: var(--well); } .pick:has(:checked) { background: var(--action-soft); border-color: var(--action); }
+.pick input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; accent-color: var(--action); }
+.pick strong, .pick small { display: block; overflow-wrap: anywhere; } .pick small { font-size: 14px; color: var(--ink-2); } .pick .same { color: var(--action); }
